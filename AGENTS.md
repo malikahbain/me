@@ -40,3 +40,4 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 - About shows the Traveler's Quiz in the fun-facts position; facts remain hidden until completion.
 - Résumé uses horizontal scrolling, includes all work and university education from the source PDF, and translates its full content with the EN/FR control.
 - Scene transitions directly reveal the incoming artwork over the outgoing artwork with a slow pixel-gradient mask; never use a solid-color interstitial.
+- Group Work and Devvit Apps under Projects in the primary navigation, keeping both destinations accessible on the map.
