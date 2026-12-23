@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, Article, BookOpen, Books, Briefcase, Buildings, Campfire, CaretDown, Code, Compass,
+  ArrowLeft, ArrowRight, Article, BookOpen, Books, Briefcase, Buildings, Campfire, Code, Compass,
   DownloadSimple, EnvelopeSimple, FileText, GithubLogo, GraduationCap, InstagramLogo,
   Guitar, LinkedinLogo, List, MapTrifold, MoonStars, MusicNotes, PaperPlaneTilt, Sparkle, Sun,
   TiktokLogo, UsersThree, X
@@ -22,25 +22,25 @@ const PROFILE = {
 
 const copy = {
   en: {
-    nav: ["Home", "Map", "Work", "Devvit Apps", "About", "Stories", "Resumé", "Contact"],
+    nav: ["Home", "Map", "Projects", "About", "Stories", "Resumé", "Contact"],
     welcome: "Welcome, traveler.", title: <>I build software<br/>that brings ideas <em>to life.</em></>,
     intro: "I’m Malikah Bain, a fourth-year Computer Science student at Carleton University building full-stack products, AI-assisted tools, browser extensions, and community applications.",
     begin: "Begin journey", resume: "View resumé", choose: "Choose your destination",
     mapSub: "Drag the world, then choose a destination.", featured: "Featured projects",
-    featuredSub: "Deep projects where I solve complex problems.", apps: "Devvit apps",
-    appsSub: "I love Devvit because it turns Reddit communities into places people can play, learn, organize, and connect—not just scroll.", about: "My story, beyond the code.",
+    apps: "Devvit apps",
+    about: "My story, beyond the code.",
     aboutBody: "I was born on the small Caribbean island of Grenada and now study Computer Science in Ottawa. I bring curiosity, warmth, and a love of discovery to the software I build.",
     stories: "Hall of Stories", storiesSub: "Follow my adventures, experiments, and work online.",
     resumeTitle: "Completed quests", contact: "Let’s build something great together.", next: "Next", back: "Back", details: "View details", download: "Download PDF",
   },
   fr: {
-    nav: ["Accueil", "Carte", "Réalisations", "Apps Devvit", "À propos", "Récits", "CV", "Contact"],
+    nav: ["Accueil", "Carte", "Projets", "À propos", "Récits", "CV", "Contact"],
     welcome: "Bienvenue, voyageur.", title: <>Je crée des logiciels<br/>qui donnent vie <em>aux idées.</em></>,
     intro: "Je suis Malikah Bain, étudiante de quatrième année en informatique à l’Université Carleton. Je conçois des produits full-stack, des outils assistés par IA, des extensions et des applications communautaires.",
     begin: "Commencer le voyage", resume: "Voir mon CV", choose: "Choisissez votre destination",
     mapSub: "Déplacez la carte, puis choisissez une destination.", featured: "Projets vedettes",
-    featuredSub: "Des projets ambitieux qui résolvent des problèmes complexes.", apps: "Applications Devvit",
-    appsSub: "J’adore Devvit parce qu’il transforme les communautés Reddit en espaces pour jouer, apprendre, s’organiser et créer des liens.", about: "Mon histoire, au-delà du code.",
+    apps: "Applications Devvit",
+    about: "Mon histoire, au-delà du code.",
     aboutBody: "Je suis née sur la petite île caribéenne de Grenade et j’étudie maintenant l’informatique à Ottawa. J’apporte curiosité, chaleur et goût de la découverte aux logiciels que je crée.",
     stories: "Galerie des récits", storiesSub: "Suivez mes aventures, mes expériences et mon travail en ligne.",
     resumeTitle: "Quêtes accomplies", contact: "Créons quelque chose d’exceptionnel.", next: "Suivant", back: "Retour", details: "Voir les détails", download: "Télécharger le PDF",
@@ -178,76 +178,100 @@ function Crest(){return <span className="crest"><img src={`${BASE}assets/malikah
 function PageTitle({kicker,title,sub}){return <div className="page-title"><span>{kicker}</span><h2>{title}</h2>{sub&&<p>{sub}</p>}</div>}
 function AboutQuiz({onComplete,lang}){const sets={en:[{q:"Where was I born and raised?",a:["Grenada","Canada","Barbados"],right:0},{q:"Which creative hobby is mine?",a:["Pottery","Guitar + singing","Dance"],right:1},{q:"What do I love exploring?",a:["Historical sites","Nightclubs","Theme parks"],right:0}],fr:[{q:"Où suis-je née et ai-je grandi?",a:["Grenade","Canada","Barbade"],right:0},{q:"Quel est mon passe-temps créatif?",a:["Poterie","Guitare et chant","Danse"],right:1},{q:"Qu’est-ce que j’aime explorer?",a:["Sites historiques","Boîtes de nuit","Parcs d’attractions"],right:0}]};const questions=sets[lang];const [step,setStep]=useState(0),[score,setScore]=useState(0),[picked,setPicked]=useState(null);const q=questions[step];const choose=i=>{if(picked!==null)return;setPicked(i);if(i===q.right)setScore(s=>s+1)};const next=()=>{if(step===questions.length-1){onComplete(score+(picked===q.right?1:0))}else{setStep(s=>s+1);setPicked(null)}};return <div className="about-quiz"><small>{lang==="en"?"TRAVELER’S QUIZ":"QUIZ DU VOYAGEUR"} · {step+1}/{questions.length}</small><h3>{q.q}</h3><div>{q.a.map((a,i)=><button className={picked===null?"":i===q.right?"correct":i===picked?"wrong":""} onClick={()=>choose(i)} key={a}>{a}</button>)}</div>{picked!==null&&<button className="quiz-next" onClick={next}>{step===questions.length-1?(lang==="en"?"Reveal my fun facts →":"Révéler mes anecdotes →"):(lang==="en"?"Next question →":"Question suivante →")}</button>}</div>}
 
+const projectsPath = `${BASE}projects`;
+function currentPage() {
+  if (window.location.pathname.replace(/\/$/, "") === projectsPath) return 2;
+  return window.history.state?.journeyPage ?? 0;
+}
+
 export function App(){
-  const [loading,setLoading]=useState(true),[dark,setDark]=useState(()=>{const v=localStorage.getItem("malikah-theme");return v?v==="dark":window.matchMedia?.("(prefers-color-scheme: dark)").matches??false}),[lang,setLang]=useState(()=>localStorage.getItem("malikah-language")||"en"),[page,setPage]=useState(0),[menu,setMenu]=useState(false);
+  const [loading,setLoading]=useState(true),[dark,setDark]=useState(()=>{const v=localStorage.getItem("malikah-theme");return v?v==="dark":window.matchMedia?.("(prefers-color-scheme: dark)").matches??false}),[lang,setLang]=useState(()=>localStorage.getItem("malikah-language")||"en"),[page,setPage]=useState(currentPage),[menu,setMenu]=useState(false);
   const [detail,setDetail]=useState(null),[transitioning,setTransitioning]=useState(false),[previousPage,setPreviousPage]=useState(null),[mapPan,setMapPan]=useState({x:0,y:0}),[quizDone,setQuizDone]=useState(false),[musicStarted,setMusicStarted]=useState(false),[musicOn,setMusicOn]=useState(false), wheelLock=useRef(false),resumeBoard=useRef(null),musicPlayer=useRef(null),t=copy[lang],resume=resumeContent[lang];
-  const screens=["home","map","work","apps","about","stories","resume","contact"];
+  const screens = t.nav;
   useEffect(()=>{document.documentElement.dataset.theme=dark?"dark":"light";localStorage.setItem("malikah-theme",dark?"dark":"light")},[dark]);
   useEffect(()=>{document.documentElement.lang=lang;localStorage.setItem("malikah-language",lang)},[lang]);
   useEffect(()=>{const onKey=e=>{if(e.key==="ArrowRight")move(1);if(e.key==="ArrowLeft")move(-1)};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey)});
-  const [projectsOpen, setProjectsOpen] = useState(false);
-  const projectsNav = useRef(null);
-  const projectsTrigger = useRef(null);
+  const projectPage = useRef(null);
+  const devvitHeading = useRef(null);
+  const transitionTimer = useRef(null);
   useEffect(() => {
-    if (!projectsOpen) return;
-    const dismiss = event => {
-      if (!projectsNav.current?.contains(event.target)) setProjectsOpen(false);
-    };
-    document.addEventListener("pointerdown", dismiss);
-    document.addEventListener("focusin", dismiss);
+    function restore() {
+      clearTimeout(transitionTimer.current);
+      setTransitioning(false);
+      setPreviousPage(null);
+      setDetail(null);
+      setMenu(false);
+      setPage(currentPage());
+    }
+    window.addEventListener("popstate", restore);
     return () => {
-      document.removeEventListener("pointerdown", dismiss);
-      document.removeEventListener("focusin", dismiss);
+      clearTimeout(transitionTimer.current);
+      window.removeEventListener("popstate", restore);
     };
-  }, [projectsOpen]);
+  }, []);
 
-  const navButton = i => (
-    <button key={i} className={page === i ? "active" : ""}
-      aria-current={page === i ? "page" : undefined} onClick={() => go(i)}>
-      {t.nav[i]}
-    </button>
-  );
-  const go=i=>{setProjectsOpen(false);setMenu(false);if(i===page||transitioning)return;setDetail(null);setPreviousPage(page);setTransitioning(true);setPage(i);setTimeout(()=>{setTransitioning(false);setPreviousPage(null)},1350)};
+  function go(i, section) {
+    if (transitioning) return;
+    setMenu(false);
+    setDetail(null);
+    if (i === 2) {
+      projectPage.current.scrollTop = section === "village" ? devvitHeading.current.offsetTop - 80 : 0;
+    }
+    if (i === page) return;
+    // Preserve the previous journey stop when crossing the Projects URL boundary.
+    const history = window.history;
+    if (i === 2 || page === 2) {
+      history.pushState({ journeyPage: i }, "", i === 2 ? projectsPath : BASE);
+    } else {
+      history.replaceState({ ...history.state, journeyPage: i }, "");
+    }
+    setPreviousPage(page);
+    setTransitioning(true);
+    setPage(i);
+    transitionTimer.current = setTimeout(() => {
+      setTransitioning(false);
+      setPreviousPage(null);
+    }, 1350);
+  }
   const move=d=>go(Math.max(0,Math.min(screens.length-1,page+d)));
-  const wheel=e=>{if(Math.abs(e.deltaY)<20||wheelLock.current)return;if(page===6)return;wheelLock.current=true;move(e.deltaY>0?1:-1);setTimeout(()=>wheelLock.current=false,1300)};
+  const wheel=e=>{if(Math.abs(e.deltaY)<20||wheelLock.current)return;if(page===2||page===5||detail)return;wheelLock.current=true;move(e.deltaY>0?1:-1);setTimeout(()=>wheelLock.current=false,1300)};
   const mapMove=e=>{const r=e.currentTarget.getBoundingClientRect();const nx=(e.clientX-r.left)/r.width-.5,ny=(e.clientY-r.top)/r.height-.5;setMapPan({x:-nx*100,y:-ny*58})};
   const toggleMusic=()=>{if(!musicStarted){setMusicStarted(true);setMusicOn(true);return}const next=!musicOn;musicPlayer.current?.contentWindow?.postMessage(JSON.stringify({event:"command",func:next?"playVideo":"pauseVideo",args:[]}),"https://www.youtube.com");setMusicOn(next)};
-  const screenClass=(name,index)=>`screen ${name} ${page===index?"is-active":""} ${transitioning&&previousPage===index?"is-exiting":""}`;
   const L=(en,fr)=>lang==="en"?en:fr;
   if(loading)return <LoadingScreen lang={lang} onDone={()=>setLoading(false)}/>;
   return <div className="app" onWheel={wheel} data-previous={previousPage ?? ""}>
     <header className="topbar"><button className="brand" onClick={()=>go(0)}><Crest/><span>Malikah Bain</span></button>
       <nav className={menu ? "nav open" : "nav"}>
-        {[0, 1].map(navButton)}
-        <div className="projects-nav" ref={projectsNav}
-          onKeyDown={event => {
-            if (event.key === "Escape" && projectsOpen) {
-              setProjectsOpen(false);
-              projectsTrigger.current.focus();
-            }
-          }}>
-          <button ref={projectsTrigger} className={page === 2 || page === 3 ? "active" : ""}
-            aria-expanded={projectsOpen} aria-controls="project-links"
-            onClick={() => setProjectsOpen(open => !open)}>
-            {L("Projects", "Projets")} <CaretDown weight="bold" />
-          </button>
-          <div id="project-links" hidden={!projectsOpen}>
-            {[2, 3].map(navButton)}
-          </div>
-        </div>
-        {[4, 5, 6, 7].map(navButton)}
+        {t.nav.map((label, i) => {
+          const props = { className: page === i ? "active" : "", "aria-current": page === i ? "page" : undefined };
+          return i === 2 ? (
+            <a key={i} href={projectsPath} {...props} onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              go(i);
+            }}>{label}</a>
+          ) : <button key={i} {...props} onClick={() => go(i)}>{label}</button>;
+        })}
       </nav>
       <div className="utilities"><button className={`music-toggle ${musicOn?"is-playing":""}`} onClick={toggleMusic} aria-pressed={musicOn} aria-label={musicOn?L("Pause music","Mettre la musique en pause"):L("Play music","Écouter la musique")} title={musicOn?L("Pause music","Mettre la musique en pause"):L("Play my playlist","Écouter ma playlist")}><MusicNotes weight="fill"/></button><button className="lang" onClick={()=>setLang(lang==="en"?"fr":"en")}>{lang==="en"?"FR":"EN"}</button><button onClick={()=>setDark(!dark)} aria-label="Theme">{dark?<Sun weight="fill"/>:<MoonStars weight="fill"/>}</button><button className="menu-btn" onClick={()=>setMenu(!menu)}>{menu?<X/>:<List/>}</button></div></header>
     {musicStarted&&<iframe ref={musicPlayer} className="music-player" title={L("Malikah’s background playlist","Liste de lecture de Malikah")} src="https://www.youtube.com/embed/videoseries?list=PLWmfvyCqWHuTjIr2N6LuNM2twEC2rdiOn&autoplay=1&loop=1&enablejsapi=1&playsinline=1" allow="autoplay; encrypted-media"/>}
     <main className="viewport"><div className="track">
-      <section className={`screen hero-screen ${page===0?"is-active":""}`}><div className="hero-wash"/><div className="hero-copy"><span className="kicker"><Sparkle weight="fill"/> {t.welcome}</span><h1>{t.title}</h1><p>{t.intro}</p><div className="actions"><button className="primary" onClick={()=>go(1)}>{t.begin}<ArrowRight/></button><button className="secondary" onClick={()=>go(6)}>{t.resume}<FileText/></button></div><div className="social-mini"><a href={PROFILE.github}><GithubLogo/>GitHub</a><a href={PROFILE.linkedin}><LinkedinLogo/>LinkedIn</a><a href={`mailto:${PROFILE.email}`}><EnvelopeSimple/>{L("Email","Courriel")}</a></div></div><div className="wayposts">{[[2,L("The Library","La bibliothèque"),t.nav[2]],[3,L("Inventor’s Village","Village des inventeurs"),L("Devvit Apps","Apps Devvit")],[4,L("The Campfire","Le feu de camp"),L("About","À propos")],[5,L("Hall of Stories","Galerie des récits"),L("Social","Réseaux")],[7,L("The Guild Hall","La guilde"),"Contact"]].map(x=><button onClick={()=>go(x[0])} key={x[1]}><span>{x[1]}</span><small>{x[2]}</small><ArrowRight/></button>)}</div></section>
-      <section className={`screen map-screen ${page===1?"is-active":""}`} onPointerMove={mapMove} onPointerLeave={()=>setMapPan({x:0,y:0})}><div className="map-canvas" style={{transform:`translate3d(${mapPan.x}px,${mapPan.y}px,0) scale(1.05)`}}><div className="hotspots">{[[2,"library",L("The Scholars’ Quarter","Le quartier des érudits")],[3,"village",L("Inventor’s Village","Le village des inventeurs")],[4,"camp",L("The Campfire","Le feu de camp")],[5,"stories",L("Hall of Stories","La galerie des récits")],[6,"resume",L("The Archives","Les archives")],[7,"guild",L("The Guild Hall","La guilde")]].map(x=><button className={x[1]} onClick={()=>go(x[0])} key={x[1]}>{x[2]}<small>{t.nav[x[0]]}</small></button>)}</div></div><PageTitle kicker={L("THE JOURNEY MAP","LA CARTE DU VOYAGE")} title={t.choose} sub={t.mapSub}/><div className="drag-hint"><MapTrifold/> {L("Move your cursor to explore","Déplacez le curseur pour explorer")}</div></section>
-      <section className={`screen work-screen ${page===2?"is-active":""}`}><PageTitle kicker={L("THE SCHOLARS’ QUARTER","LE QUARTIER DES ÉRUDITS")} title={t.featured} sub={t.featuredSub}/><a className="github-more" href={PROFILE.devvit}>{L("See more on Devvit","Voir plus sur Devvit")} <ArrowRight/></a><div className="project-grid">{projects.map(p=><button className="project-card" onClick={()=>setDetail({...p,displayCopy:L(p.copy,projectFr[p.title])})} key={p.id}><div className="project-visual"><p.icon weight="duotone"/></div><div><small>{L(p.place,p.title==="SourceFinder"?"La bibliothèque de la vérité":"L’atelier du scribe")}</small><h3>{p.title}</h3><p>{L(p.copy,projectFr[p.title])}</p><div className="tags">{p.tags.map(x=><span key={x}>{x}</span>)}</div><b>{t.details}<ArrowRight/></b></div></button>)}</div></section>
-      <section className={`screen apps-screen ${page===3?"is-active":""}`}><PageTitle kicker={L("THE INVENTOR’S VILLAGE","LE VILLAGE DES INVENTEURS")} title={t.apps} sub={t.appsSub}/><a className="github-more" href={PROFILE.devvit}>{L("See more on Devvit","Voir plus sur Devvit")} <ArrowRight/></a><div className="apps-grid">{apps.map(a=><button className="app-card" onClick={()=>setDetail({...a,place:"Devvit App",displayCopy:L(a.copy,appFr[a.title]),tags:["Devvit","TypeScript","React"],bullets:lang==="en"?[a.copy,"Designed for real Reddit communities","Turns passive browsing into participation","Responsive and accessible interaction"]:[appFr[a.title],"Conçue pour de vraies communautés Reddit","Transforme la navigation passive en participation","Interaction réactive et accessible"]})} key={a.id}><a.icon weight="duotone"/><h3>{a.title}</h3><p>{L(a.copy,appFr[a.title])}</p><b>{t.details}<ArrowRight/></b></button>)}</div></section>
-      <section className={`screen about-screen ${page===4?"is-active":""}`}><div className="about-card"><span className="kicker"><Campfire/> {L("THE CAMPFIRE","LE FEU DE CAMP")}</span><h2>{t.about}</h2><p>{t.aboutBody}</p><div className="about-facts"><span><GraduationCap/>{L("Carleton University · Computer Science","Université Carleton · Informatique")}</span><span><Briefcase/>{L("Content creator · brand deals · live events","Créatrice de contenu · partenariats · événements")}</span><span><Compass/>{L("Grenada → Ottawa, Ontario","Grenade → Ottawa, Ontario")}</span></div></div><div className={`fact-game ${quizDone?"revealed":"quiz-mode"}`}>{quizDone?<><p>{L("UNLOCKED: FUN FACTS","DÉBLOQUÉ : ANECDOTES")}</p>{(lang==="en"?[["26","years old",Sparkle],["Twin","identical twin",UsersThree],["Grenada","born + raised",Compass],["Music","guitar + singing",Guitar],["Creator","content + events",Article],["Curious","history · politics · geography",Books],["Reader","always learning",BookOpen],["Explore","historical sites",MapTrifold]]:[["26","ans",Sparkle],["Jumelle","jumelle identique",UsersThree],["Grenade","née et élevée",Compass],["Musique","guitare et chant",Guitar],["Créatrice","contenu et événements",Article],["Curieuse","histoire · politique · géographie",Books],["Lectrice","toujours apprendre",BookOpen],["Explorer","sites historiques",MapTrifold]]).map(([a,b,Icon])=><button key={b}><Icon weight="duotone"/><strong>{a}</strong><span>{b}</span></button>)}</>:<AboutQuiz lang={lang} onComplete={()=>setQuizDone(true)}/>}</div><div className="fireflies">{Array.from({length:12},(_,i)=><i key={i} style={{"--i":i}}/>)}</div></section>
-      <section className={`screen stories-screen ${page===5?"is-active":""}`} id="blog"><PageTitle kicker={L("PERSONAL · PROFESSIONAL · WRITING","PERSONNEL · PROFESSIONNEL · ÉCRITS")} title={t.stories} sub={L("My content has reached millions of views and led to brand collaborations and live event opportunities.","Mon contenu a obtenu des millions de vues et mené à des collaborations de marque et à des événements.")}/><div className="social-collections"><div className="story-group"><h3>{L("Personal adventures","Aventures personnelles")}</h3><div className="story-grid personal"><a href={PROFILE.tiktok} target="_blank" rel="noreferrer"><TiktokLogo weight="fill"/><span>TikTok</span><strong>@aestheticadventuresss · {L("featured video","vidéo vedette")}</strong></a><a href={PROFILE.instagram} target="_blank" rel="noreferrer"><InstagramLogo weight="fill"/><span>Instagram</span><strong>@aestheticadventuresss</strong></a></div></div><div className="story-group"><h3>{L("Professional work","Travail professionnel")}</h3><div className="story-grid professional"><a href={PROFILE.github}><GithubLogo weight="fill"/><span>GitHub</span><strong>{L("Projects & source code","Projets et code source")}</strong></a><a href={PROFILE.linkedin}><LinkedinLogo weight="fill"/><span>LinkedIn</span><strong>{L("Career & community","Carrière et communauté")}</strong></a></div></div><div className="story-group writing"><h3>{L("Field notes","Carnet de route")}</h3><div className="story-grid"><a href={PROFILE.blog}><Article weight="fill"/><span>{L("Blog posts","Articles")}</span><strong>{L("Engineering, Devvit & exploration","Ingénierie, Devvit et exploration")} →</strong></a></div></div></div></section>
+      <section className={`screen hero-screen ${page===0?"is-active":""}`}><div className="hero-wash"/><div className="hero-copy"><span className="kicker"><Sparkle weight="fill"/> {t.welcome}</span><h1>{t.title}</h1><p>{t.intro}</p><div className="actions"><button className="primary" onClick={()=>go(1)}>{t.begin}<ArrowRight/></button><button className="secondary" onClick={()=>go(5)}>{t.resume}<FileText/></button></div><div className="social-mini"><a href={PROFILE.github}><GithubLogo/>GitHub</a><a href={PROFILE.linkedin}><LinkedinLogo/>LinkedIn</a><a href={`mailto:${PROFILE.email}`}><EnvelopeSimple/>{L("Email","Courriel")}</a></div></div><div className="wayposts">{[[2,L("The Library","La bibliothèque"),t.nav[2]],[3,L("The Campfire","Le feu de camp"),L("About","À propos")],[4,L("Hall of Stories","Galerie des récits"),L("Social","Réseaux")],[6,L("The Guild Hall","La guilde"),"Contact"]].map(x=><button onClick={()=>go(x[0])} key={x[1]}><span>{x[1]}</span><small>{x[2]}</small><ArrowRight/></button>)}</div></section>
+      <section className={`screen map-screen ${page===1?"is-active":""}`} onPointerMove={mapMove} onPointerLeave={()=>setMapPan({x:0,y:0})}><div className="map-canvas" style={{transform:`translate3d(${mapPan.x}px,${mapPan.y}px,0) scale(1.05)`}}><div className="hotspots">{[[2,"library",L("The Scholars’ Quarter","Le quartier des érudits")],[2,"village",L("Inventor’s Village","Le village des inventeurs")],[3,"camp",L("The Campfire","Le feu de camp")],[4,"stories",L("Hall of Stories","La galerie des récits")],[5,"resume",L("The Archives","Les archives")],[6,"guild",L("The Guild Hall","La guilde")]].map(x=><button className={x[1]} onClick={()=>go(x[0],x[1])} key={x[1]}>{x[2]}<small>{x[1]==="village"?t.apps:x[1]==="library"?t.featured:t.nav[x[0]]}</small></button>)}</div></div><PageTitle kicker={L("THE JOURNEY MAP","LA CARTE DU VOYAGE")} title={t.choose} sub={t.mapSub}/><div className="drag-hint"><MapTrifold/> {L("Move your cursor to explore","Déplacez le curseur pour explorer")}</div></section>
+      <section ref={projectPage} className={`screen work-screen ${page===2?"is-active":""}`} inert={page !== 2}>
+        <PageTitle kicker={L("THE LIBRARY & INVENTOR’S VILLAGE","LA BIBLIOTHÈQUE ET LE VILLAGE DES INVENTEURS")} title={t.nav[2]}/>
+        <div className="project-heading"><h2>{t.featured}</h2></div>
+        <div className="project-grid">{projects.map(p=><button className="project-card" onClick={()=>setDetail({...p,displayCopy:L(p.copy,projectFr[p.title])})} key={p.id}><div className="project-visual"><p.icon weight="duotone"/></div><div><small>{L(p.place,p.title==="SourceFinder"?"La bibliothèque de la vérité":"L’atelier du scribe")}</small><h3>{p.title}</h3><p>{L(p.copy,projectFr[p.title])}</p><div className="tags">{p.tags.map(x=><span key={x}>{x}</span>)}</div><b>{t.details}<ArrowRight/></b></div></button>)}</div>
+        <div className="project-heading" ref={devvitHeading}>
+          <h2>{t.apps}</h2>
+          <a className="devvit-more" href={PROFILE.devvit}>{L("See more on Devvit","Voir plus sur Devvit")} <ArrowRight/></a>
+        </div>
+        <div className="apps-grid">{apps.map(a=><button className="app-card" onClick={()=>setDetail({...a,place:"Devvit App",displayCopy:L(a.copy,appFr[a.title]),tags:["Devvit","TypeScript","React"],bullets:lang==="en"?[a.copy,"Designed for real Reddit communities","Turns passive browsing into participation","Responsive and accessible interaction"]:[appFr[a.title],"Conçue pour de vraies communautés Reddit","Transforme la navigation passive en participation","Interaction réactive et accessible"]})} key={a.id}><a.icon weight="duotone"/><h3>{a.title}</h3><p>{L(a.copy,appFr[a.title])}</p><b>{t.details}<ArrowRight/></b></button>)}</div>
+      </section>
+      <section className={`screen about-screen ${page===3?"is-active":""}`}><div className="about-card"><span className="kicker"><Campfire/> {L("THE CAMPFIRE","LE FEU DE CAMP")}</span><h2>{t.about}</h2><p>{t.aboutBody}</p><div className="about-facts"><span><GraduationCap/>{L("Carleton University · Computer Science","Université Carleton · Informatique")}</span><span><Briefcase/>{L("Content creator · brand deals · live events","Créatrice de contenu · partenariats · événements")}</span><span><Compass/>{L("Grenada → Ottawa, Ontario","Grenade → Ottawa, Ontario")}</span></div></div><div className={`fact-game ${quizDone?"revealed":"quiz-mode"}`}>{quizDone?<><p>{L("UNLOCKED: FUN FACTS","DÉBLOQUÉ : ANECDOTES")}</p>{(lang==="en"?[["26","years old",Sparkle],["Twin","identical twin",UsersThree],["Grenada","born + raised",Compass],["Music","guitar + singing",Guitar],["Creator","content + events",Article],["Curious","history · politics · geography",Books],["Reader","always learning",BookOpen],["Explore","historical sites",MapTrifold]]:[["26","ans",Sparkle],["Jumelle","jumelle identique",UsersThree],["Grenade","née et élevée",Compass],["Musique","guitare et chant",Guitar],["Créatrice","contenu et événements",Article],["Curieuse","histoire · politique · géographie",Books],["Lectrice","toujours apprendre",BookOpen],["Explorer","sites historiques",MapTrifold]]).map(([a,b,Icon])=><button key={b}><Icon weight="duotone"/><strong>{a}</strong><span>{b}</span></button>)}</>:<AboutQuiz lang={lang} onComplete={()=>setQuizDone(true)}/>}</div><div className="fireflies">{Array.from({length:12},(_,i)=><i key={i} style={{"--i":i}}/>)}</div></section>
+      <section className={`screen stories-screen ${page===4?"is-active":""}`} id="blog"><PageTitle kicker={L("PERSONAL · PROFESSIONAL · WRITING","PERSONNEL · PROFESSIONNEL · ÉCRITS")} title={t.stories} sub={L("My content has reached millions of views and led to brand collaborations and live event opportunities.","Mon contenu a obtenu des millions de vues et mené à des collaborations de marque et à des événements.")}/><div className="social-collections"><div className="story-group"><h3>{L("Personal adventures","Aventures personnelles")}</h3><div className="story-grid personal"><a href={PROFILE.tiktok} target="_blank" rel="noreferrer"><TiktokLogo weight="fill"/><span>TikTok</span><strong>@aestheticadventuresss · {L("featured video","vidéo vedette")}</strong></a><a href={PROFILE.instagram} target="_blank" rel="noreferrer"><InstagramLogo weight="fill"/><span>Instagram</span><strong>@aestheticadventuresss</strong></a></div></div><div className="story-group"><h3>{L("Professional work","Travail professionnel")}</h3><div className="story-grid professional"><a href={PROFILE.github}><GithubLogo weight="fill"/><span>GitHub</span><strong>{L("Projects & source code","Projets et code source")}</strong></a><a href={PROFILE.linkedin}><LinkedinLogo weight="fill"/><span>LinkedIn</span><strong>{L("Career & community","Carrière et communauté")}</strong></a></div></div><div className="story-group writing"><h3>{L("Field notes","Carnet de route")}</h3><div className="story-grid"><a href={PROFILE.blog}><Article weight="fill"/><span>{L("Blog posts","Articles")}</span><strong>{L("Engineering, Devvit & exploration","Ingénierie, Devvit et exploration")} →</strong></a></div></div></div></section>
       <section
-            className={`screen resume-screen ${page === 6 ? "is-active" : ""}`}
+            className={`screen resume-screen ${page === 5 ? "is-active" : ""}`}
           >
             <PageTitle
               kicker="THE ARCHIVES"
@@ -314,7 +338,7 @@ export function App(){
                   {t.download}
                   <DownloadSimple />
                 </a>
-                <button className="next-destination" onClick={() => go(7)}>
+                <button className="next-destination" onClick={() => go(6)}>
                   {lang === "en"
                     ? "Continue to Contact"
                     : "Continuer vers Contact"}
@@ -388,7 +412,7 @@ export function App(){
                   "Ouvrez le PDF pour une lecture confortable en plein écran sur votre appareil.",
                 )}
               </p>
-              {page === 6 && (
+              {page === 5 && (
                 <object
                   className="resume-pdf"
                   data={RESUME_PDF}
@@ -419,7 +443,7 @@ export function App(){
               )}
             </section>
           </section>
-                <section className={`screen contact-screen ${page===7?"is-active":""}`}><div className="contact-card"><span className="kicker">{L("THE GUILD HALL","LA GUILDE")}</span><h2>{t.contact}</h2><p>{L("I’m looking for a team where curiosity, craft, and useful technology matter.","Je cherche une équipe où la curiosité, le savoir-faire et la technologie utile comptent.")}</p><a className="primary" href={`mailto:${PROFILE.email}`}>{L("Email me","Écrivez-moi")}<PaperPlaneTilt/></a><div><a href={PROFILE.github}><GithubLogo/>GitHub</a><a href={PROFILE.linkedin}><LinkedinLogo/>LinkedIn</a><a href={RESUME_PDF}><FileText/>{L("Résumé","CV")}</a></div><p><a href={`${BASE}ottawatransittracker/privacy.html`}>{L("Ottawa Transit Tracker Privacy Policy","Confidentialité — Ottawa Transit Tracker")}</a>{" · "}<a href={`${BASE}ottawatransittracker/terms.html`}>{L("Terms & Conditions","Conditions d’utilisation")}</a></p></div></section>
+                <section className={`screen contact-screen ${page===6?"is-active":""}`}><div className="contact-card"><span className="kicker">{L("THE GUILD HALL","LA GUILDE")}</span><h2>{t.contact}</h2><p>{L("I’m looking for a team where curiosity, craft, and useful technology matter.","Je cherche une équipe où la curiosité, le savoir-faire et la technologie utile comptent.")}</p><a className="primary" href={`mailto:${PROFILE.email}`}>{L("Email me","Écrivez-moi")}<PaperPlaneTilt/></a><div><a href={PROFILE.github}><GithubLogo/>GitHub</a><a href={PROFILE.linkedin}><LinkedinLogo/>LinkedIn</a><a href={RESUME_PDF}><FileText/>{L("Résumé","CV")}</a></div><p><a href={`${BASE}ottawatransittracker/privacy.html`}>{L("Ottawa Transit Tracker Privacy Policy","Confidentialité — Ottawa Transit Tracker")}</a>{" · "}<a href={`${BASE}ottawatransittracker/terms.html`}>{L("Terms & Conditions","Conditions d’utilisation")}</a></p></div></section>
     </div></main>
     <div className="journey-controls"><button onClick={()=>move(-1)} disabled={page===0}><ArrowLeft/></button><span>{String(page+1).padStart(2,"0")} / {String(screens.length).padStart(2,"0")}</span><div className="dots">{screens.map((s,i)=><button aria-label={s} className={i===page?"active":""} onClick={()=>go(i)} key={s}/>)}</div><button onClick={()=>move(1)} disabled={page===screens.length-1}><ArrowRight/></button></div>
     {detail&&<div className="detail-layer"><button className="detail-close" onClick={()=>setDetail(null)}><ArrowLeft/>{t.back}</button><div className="detail-copy"><span>{detail.place==="Devvit App"?L("Devvit App","Application Devvit"):detail.place}</span><h2>{detail.title}</h2><p>{detail.displayCopy||detail.copy}</p><ul>{detail.bullets?.map(x=><li key={x}>{x}</li>)}</ul><div className="tags">{detail.tags?.map(x=><span key={x}>{x}</span>)}</div><div className="actions"><a className="primary" href={detail.place==="Devvit App"?PROFILE.reddit:PROFILE.devvit}>{detail.place==="Devvit App"?L("Open on Reddit","Ouvrir sur Reddit"):L("See more on Devvit","Voir plus sur Devvit")}<ArrowRight/></a></div></div><div className="detail-demo"><div className="demo-top"><i/><i/><i/><span>{detail.title}</span></div><div className="demo-sidebar">{(lang==="en"?["Overview","Reports","Sources","Settings"]:["Aperçu","Rapports","Sources","Paramètres"]).map(x=><span key={x}>{x}</span>)}</div><div className="demo-body"><h3>{detail.title} {L("Workspace","Espace de travail")}</h3>{[1,2,3,4].map(x=><div className="demo-row" key={x}><b/><span/><em/></div>)}</div></div></div>}
